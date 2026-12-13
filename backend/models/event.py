@@ -1,8 +1,14 @@
+
 from sqlalchemy import (
-    Column, Integer, String, DateTime,
-    Numeric, CheckConstraint
+    Column,
+    Integer,
+    String,
+    DateTime,
+    Numeric,
+    CheckConstraint,
 )
 from sqlalchemy.orm import relationship
+
 from database import Base
 
 
@@ -12,6 +18,9 @@ class Event(Base):
     __table_args__ = (
         CheckConstraint("ticket_price >= 0"),
         CheckConstraint("seats_available >= 0"),
+        CheckConstraint(
+            "status IN ('upcoming', 'cancelled', 'completed')"
+        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)
@@ -23,4 +32,14 @@ class Event(Base):
     ticket_price = Column(Numeric(10, 2), nullable=False)
     seats_available = Column(Integer, nullable=False, default=0)
 
-    bookings = relationship("Booking", back_populates="event")
+    status = Column(
+        String(20),
+        nullable=False,
+        default="upcoming",
+        server_default="upcoming"
+    )
+
+    bookings = relationship(
+        "Booking",
+        back_populates="event"
+    )

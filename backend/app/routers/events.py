@@ -61,7 +61,10 @@ def add_event(
 
 
 # Public: Search events
-@router.get("/search", response_model=list[EventResponse])
+@router.get(
+    "/search",
+    response_model=list[EventResponse]
+)
 def search_event_list(
     name: str | None = None,
     venue: str | None = None,
@@ -98,7 +101,10 @@ def search_event_list(
 
 
 # Public: View upcoming events
-@router.get("", response_model=list[EventResponse])
+@router.get(
+    "",
+    response_model=list[EventResponse]
+)
 def list_events(
     db: Session = Depends(get_db),
 ):
@@ -106,7 +112,10 @@ def list_events(
 
 
 # Admin: Update an event
-@router.put("/{event_id}", response_model=EventResponse)
+@router.put(
+    "/{event_id}",
+    response_model=EventResponse
+)
 def edit_event(
     event_id: int,
     event_data: EventUpdate,
@@ -149,9 +158,18 @@ def remove_event(
             detail=str(error)
         )
 
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error)
+        )
+
 
 # Admin: Add more seats to an event
-@router.post("/{event_id}/add-seats", response_model=EventResponse)
+@router.post(
+    "/{event_id}/add-seats",
+    response_model=EventResponse
+)
 def add_seats(
     event_id: int,
     seat_data: AddSeatsRequest,

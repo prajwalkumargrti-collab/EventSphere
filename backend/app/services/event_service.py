@@ -5,6 +5,7 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from models.event import Event
+from models.booking import Booking
 
 
 def create_event(db: Session, event_data) -> Event:
@@ -55,27 +56,56 @@ def search_events(
 ):
     now = datetime.now(timezone.utc)
 
-    query = db.query(Event).filter(Event.date_time > now)
+    query = db.query(Event).filter(
+        Event.date_time > now
+    )
 
     if name:
-        query = query.filter(Event.name.ilike(f"%{name}%"))
+        query = query.filter(
+            Event.name.ilike(f"%{name}%")
+        )
+
     if venue:
-        query = query.filter(Event.venue.ilike(f"%{venue}%"))
+        query = query.filter(
+            Event.venue.ilike(f"%{venue}%")
+        )
+
     if category:
-        query = query.filter(Event.category.ilike(f"%{category}%"))
+        query = query.filter(
+            Event.category.ilike(f"%{category}%")
+        )
+
     if date_from:
-        query = query.filter(Event.date_time >= date_from)
+        query = query.filter(
+            Event.date_time >= date_from
+        )
+
     if date_to:
-        query = query.filter(Event.date_time <= date_to)
+        query = query.filter(
+            Event.date_time <= date_to
+        )
+
     if price_min is not None:
-        query = query.filter(Event.ticket_price >= price_min)
+        query = query.filter(
+            Event.ticket_price >= price_min
+        )
+
     if price_max is not None:
-        query = query.filter(Event.ticket_price <= price_max)
+        query = query.filter(
+            Event.ticket_price <= price_max
+        )
 
-    return query.order_by(Event.date_time.asc()).all()
+    return query.order_by(
+        Event.date_time.asc()
+    ).all()
 
 
-def update_event(db: Session, event_id: int, event_data) -> Event:
+def update_event(
+    db: Session,
+    event_id: int,
+    event_data
+) -> Event:
+
     event = db.query(Event).filter(
         Event.id == event_id
     ).first()
@@ -83,7 +113,9 @@ def update_event(db: Session, event_id: int, event_data) -> Event:
     if not event:
         raise LookupError("Event not found")
 
-    updates = event_data.model_dump(exclude_unset=True)
+    updates = event_data.model_dump(
+        exclude_unset=True
+    )
 
     if "event_code" in updates:
         existing_event = db.query(Event).filter(
@@ -103,7 +135,11 @@ def update_event(db: Session, event_id: int, event_data) -> Event:
     return event
 
 
-def delete_event(db: Session, event_id: int) -> None:
+def delete_event(
+    db: Session,
+    event_id: int
+) -> None:
+
     event = db.query(Event).filter(
         Event.id == event_id
     ).first()
@@ -111,8 +147,28 @@ def delete_event(db: Session, event_id: int) -> None:
     if not event:
         raise LookupError("Event not found")
 
+    # Only active bookings should prevent event deletion.
+    confirmed_booking = db.query(Booking).filter(
+        Booking.event_id == event_id,
+        Booking.status == "confirmed"
+    ).first()
+
+    if confirmed_booking:
+        raise ValueError(
+            "Cannot delete this event because confirmed bookings exist."
+        )
+
+    # All associated bookings are cancelled, so delete
+    # their records before deleting the event.
+    db.query(Booking).filter(
+        Booking.event_id == event_id,
+        Booking.status == "cancelled"
+    ).delete(synchronize_session=False)
+
     db.delete(event)
     db.commit()
+
+
 def add_event_seats(
     db: Session,
     event_id: int,

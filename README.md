@@ -215,3 +215,22 @@ The following application workflows were manually tested:
 EventSphere provides an integrated platform for event discovery, ticket booking and reservation management. It combines secure authentication, event administration, booking validation and analytics in a single web application.
 
 The project demonstrates full-stack web development using React, FastAPI and PostgreSQL.
+
+## My AI Usage
+
+### AI Tools Used
+- ChatGPT (OpenAI)
+
+### How AI Was Used
+ChatGPT was used as a development assistant during the EventSphere project. It helped with:
+- Planning the project structure and application architecture.
+- Understanding and implementing FastAPI backend APIs.
+- Developing React frontend components and pages.
+- Debugging errors related to API integration, database operations, and frontend functionality.
+- Reviewing code and suggesting improvements.
+- Preparing project documentation and identifying test scenarios.
+
+### Reflection
+AI assistance helped speed up development and made it easier to understand unfamiliar concepts and resolve technical issues. However, AI-generated suggestions were not accepted blindly. I reviewed the code, made necessary changes, and tested the application to verify that the features worked as expected.
+
+I remain responsible for understanding the implementation, validating the results, and maintaining the project.
